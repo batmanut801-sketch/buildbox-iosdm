@@ -20,6 +20,15 @@ jobs:
       - name: Translate app to English
         run: python3 scripts/translate_en.py
 
+      - name: Point update check to my repo
+        run: python3 scripts/patch_update.py
+
+      - name: Set app version
+        run: |
+          sed -i '' "s/MARKETING_VERSION = 1.0;/MARKETING_VERSION = 1.0.${{ github.run_number }};/g" iosdm/iosdm.xcodeproj/project.pbxproj
+          sed -i '' "s/CURRENT_PROJECT_VERSION = 1;/CURRENT_PROJECT_VERSION = ${{ github.run_number }};/g" iosdm/iosdm.xcodeproj/project.pbxproj
+          grep -n "MARKETING_VERSION\|CURRENT_PROJECT_VERSION" iosdm/iosdm.xcodeproj/project.pbxproj
+
       - name: Build app
         working-directory: iosdm
         run: |
@@ -66,4 +75,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="ipa-${{ github.run_number }}"
-          gh release create "$TAG" iosdm-unsigned.ipa --title "$TAG" --notes "iosdm English IPA from run ${{ github.run_id }}"
+          gh release create "$TAG" iosdm-unsigned.ipa --title "$TAG" --notes "iosdm English IPA version 1.0.${{ github.run_number }} from run ${{ github.run_id }}"
